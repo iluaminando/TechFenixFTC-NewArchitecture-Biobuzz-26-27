@@ -30,6 +30,7 @@ public class SuckIntake {
         estadosSuckIntake = EstadosSuckIntake.STOPPED;
     }
     private void coleta(boolean controleManual, double maxPower) {
+        this.controleManual = controleManual;
         if (controleManual) {
             if (gamepad.right_trigger > 0) {
                 suckIntake.setPower(gamepad.right_trigger * maxPower);
@@ -41,6 +42,7 @@ public class SuckIntake {
         }
     }
         private void expelir(boolean controleManual) {
+        this.controleManual = controleManual;
             if (controleManual) {
                 if (gamepad.left_trigger > 0) {
                     suckIntake.setPower(-gamepad.left_trigger);
@@ -54,9 +56,9 @@ public class SuckIntake {
         private void setPower(double power) {
         suckIntake.setPower(power);
         }
-    private void gerenciarEstados(boolean controleManual) {
-        atualizarEstadosSuckIntake.put(EstadosSuckIntake.COLETA, () -> coleta(controleManual, maxPowerIntake));
-        atualizarEstadosSuckIntake.put(EstadosSuckIntake.EXPELIR, () -> expelir(controleManual));
+    private void gerenciarEstados() {
+        atualizarEstadosSuckIntake.put(EstadosSuckIntake.COLETA, () -> coleta(this.controleManual, maxPowerIntake));
+        atualizarEstadosSuckIntake.put(EstadosSuckIntake.EXPELIR, () -> expelir(this.controleManual));
         atualizarEstadosSuckIntake.put(EstadosSuckIntake.TRANSFER, () -> setPower(maxPowerTransfer));
         atualizarEstadosSuckIntake.put(EstadosSuckIntake.STOPPED, () -> setPower(velStopped));
     }
@@ -68,13 +70,21 @@ public class SuckIntake {
         if(acao != null) {
             acao.run();
         }
+        lastState = estadosSuckIntake;
     }
     private void comportamentoIntake() {
-        if(gamepad.right_trigger > 0  && lastState != EstadosSuckIntake.COLETA) {
+        if (!controleManual) {
+            return;
+        }
+        if(gamepad.right_trigger > 0 ) {
+            if(lastState != EstadosSuckIntake.COLETA) {
             estadosSuckIntake = EstadosSuckIntake.COLETA;
-        } else if (gamepad.left_trigger > 0 && lastState != EstadosSuckIntake.EXPELIR) {
-            estadosSuckIntake = EstadosSuckIntake.EXPELIR;
-        } else if (controleManual) {
+            }
+        } else if (gamepad.left_trigger > 0) {
+            if(lastState != EstadosSuckIntake.EXPELIR) {
+                estadosSuckIntake = EstadosSuckIntake.EXPELIR;
+            }
+        } else if (lastState != EstadosSuckIntake.STOPPED) {
             estadosSuckIntake = EstadosSuckIntake.STOPPED;
         }
     }
