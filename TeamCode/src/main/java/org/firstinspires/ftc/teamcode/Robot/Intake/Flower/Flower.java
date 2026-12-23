@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.Robot.Intake.RampaIntake;
+package org.firstinspires.ftc.teamcode.Robot.Intake.Flower;
 
 import com.acmerobotics.dashboard.config.Config;
 import com.bylazar.configurables.annotations.Configurable;
@@ -56,11 +56,7 @@ public class Flower {
         if(!botaoApertado) {
             return;
         }
-        if (estadosFlower == EstadosFlower.COLETA) {
-            flower.setPosition(coletaPosition);
-        } else if (estadosFlower == EstadosFlower.ESPERA) {
-            flower.setPosition(esperaPosition);
-        }
+        estadosFlower = (estadosFlower == EstadosFlower.COLETA) ? EstadosFlower.ESPERA :EstadosFlower.COLETA;
     }
     public void run() {
         atualizarFlower();
