@@ -28,6 +28,7 @@ public class SuckIntake {
         suckIntake.setDirection(DcMotorSimple.Direction.REVERSE);
         this.gamepad = gamepad;
         estadosSuckIntake = EstadosSuckIntake.STOPPED;
+        lastState = null;
     }
     private void coleta(boolean controleManual, double maxPower) {
         this.controleManual = controleManual;
@@ -66,11 +67,17 @@ public class SuckIntake {
         if(estadosSuckIntake == null || lastState == estadosSuckIntake) {
             return;
         }
-        Runnable acao = atualizarEstadosSuckIntake.get(estadosSuckIntake);
-        if(acao != null) {
-            acao.run();
-        }
-        lastState = estadosSuckIntake;
+        boolean estadoMudou = lastState != estadosSuckIntake;
+         if( estadoMudou || estadosSuckIntake == EstadosSuckIntake.COLETA || estadosSuckIntake == EstadosSuckIntake.EXPELIR) {
+             Runnable acao = atualizarEstadosSuckIntake.get(estadosSuckIntake);
+
+             if (acao != null) {
+                 acao.run();
+             }
+         }
+         if(estadoMudou) {
+             lastState = estadosSuckIntake;
+         }
     }
     private void comportamentoIntake() {
         if (!controleManual) {
