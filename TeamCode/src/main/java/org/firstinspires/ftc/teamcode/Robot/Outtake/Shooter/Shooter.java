@@ -33,8 +33,6 @@ public class Shooter {
     public static double kP = 0.00070,  shooter_Ks_Volts = 0.1955907387, shooter_Kv_Volts_Por_Rpm = 0.002206715164;
     public static double margem_Perto = 50, margem_Medio = 75, margem_Longe = 0;
     public static double velCurto, velMedio, velLongo, velStopped = 0;
-    @Setter
-    @Getter
     private double targetVel, margem;
     private final HashMap<EstadosShooter, Runnable> atualizarEstadosShooter = new HashMap<>();
     public Shooter(HardwareMap hardwareMap, ElapsedTime time) {
@@ -61,7 +59,7 @@ public class Shooter {
         atualizarEstadosShooter.put(EstadosShooter.LACAMENTO_CURTO, () -> setTarget_Margem(velCurto, margem_Perto));
         atualizarEstadosShooter.put(EstadosShooter.LANCAMENTO_MEDIO, () -> setTarget_Margem(velMedio, margem_Medio));
         atualizarEstadosShooter.put(EstadosShooter.LANCAMENTO_LONGO, () -> setTarget_Margem(velLongo, margem_Longe));
-        atualizarEstadosShooter.put(EstadosShooter.STOPPED, () -> setTargetVel(velStopped));
+        atualizarEstadosShooter.put(EstadosShooter.STOPPED, () -> shooter.setPower(velStopped));
     }
     private void atualizarShooter() {
         if(estadosShooter == null || lastState == estadosShooter) {
@@ -81,6 +79,7 @@ public class Shooter {
         return shooterConfigurado.getRPMFLywheel() >= targetVel - margem;
      }
      public void run(double batteryVoltage) {
+        shooterConfigurado.setTicksPerSec(shooter.getVelocity());
         atualizarShooter();
         shooter.setPower(pf(batteryVoltage));
      }
