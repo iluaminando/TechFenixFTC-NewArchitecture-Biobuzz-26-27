@@ -26,12 +26,12 @@ public class Shooter {
     private final DcMotorEx shooter;
     @Setter
     @Getter
-    public EstadosShooter estadosShooter;
+    private EstadosShooter estadosShooter;
     private EstadosShooter lastState;
-    ConfiguracoesShooter shooterConfigurado;
-    MonitorShooter monitorShooter;
+    private final ConfiguracoesShooter shooterConfigurado;
+    private final MonitorShooter monitorShooter;
     public static double kP = 0.00070,  shooter_Ks_Volts = 0.1955907387, shooter_Kv_Volts_Por_Rpm = 0.002206715164;
-    public static double margem_Perto = 50, margem_Medio = 75, margem_Longe = 0;
+    public static double margem_Perto = 50, margem_Medio = 75, margem_Longe = 0, margem_Stopped = 0;
     public static double velCurto, velMedio, velLongo, velStopped = 0;
     private double targetVel, margem;
     private final HashMap<EstadosShooter, Runnable> atualizarEstadosShooter = new HashMap<>();
@@ -45,6 +45,8 @@ public class Shooter {
         monitorShooter = new MonitorShooter(shooter, time, shooterConfigurado);
         lastState = null;
     }
+
+    // funcao do pf do shooter
     public double pf(double batteryVoltage) {
         if (targetVel <= 0 || batteryVoltage <= 0) {
             return 0;
@@ -55,12 +57,16 @@ public class Shooter {
         double ff = feedforwardVolts / batteryVoltage;
         return Range.clip(proporcionalPotencia + ff, -1, 1);
     }
+
+    // funcao que define oq acontece em cada estado
     private void gerenciarShooter() {
         atualizarEstadosShooter.put(EstadosShooter.LACAMENTO_CURTO, () -> setTarget_Margem(velCurto, margem_Perto));
         atualizarEstadosShooter.put(EstadosShooter.LANCAMENTO_MEDIO, () -> setTarget_Margem(velMedio, margem_Medio));
         atualizarEstadosShooter.put(EstadosShooter.LANCAMENTO_LONGO, () -> setTarget_Margem(velLongo, margem_Longe));
-        atualizarEstadosShooter.put(EstadosShooter.STOPPED, () -> shooter.setPower(velStopped));
+        atualizarEstadosShooter.put(EstadosShooter.STOPPED, () -> setTarget_Margem(velStopped, margem_Stopped));
     }
+
+    //funcao que atualiza o estado do shooter
     private void atualizarShooter() {
         if(estadosShooter == null || lastState == estadosShooter) {
             return;
@@ -71,18 +77,24 @@ public class Shooter {
         }
         lastState = estadosShooter;
     }
+    //funcao pra defiir margem e velocidade alvo de cada estado
      private void setTarget_Margem(double targetVel, double margem) {
         this.targetVel = targetVel;
         this.margem = margem;
      }
+     //funcao que retorna qnd o shooter está pronto para lancar
      public boolean atingiuVelocidade() {
         return shooterConfigurado.getRPMFLywheel() >= targetVel - margem;
      }
+
+     //funcao run
      public void run(double batteryVoltage) {
         shooterConfigurado.setTicksPerSec(shooter.getVelocity());
         atualizarShooter();
         shooter.setPower(pf(batteryVoltage));
      }
+
+     // funcoes para telemetria das coisas(drive, dash e panels)
     public void shooterTelemetryFeedback(Telemetry telemetry) {
         shooterConfigurado.setTicksPerSec(shooter.getVelocity());
         monitorShooter.telemetria(telemetry);
@@ -97,5 +109,4 @@ public class Shooter {
         telemetry.addData("estado shooter", estadosShooter);
         telemetry.update();
     }
-
 }
