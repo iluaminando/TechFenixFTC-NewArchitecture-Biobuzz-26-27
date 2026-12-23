@@ -45,9 +45,6 @@ public class RobotHardwares {
      * Motor 2 - intake
      * Motor 3 - shooter
      *
-     * Servos:
-     * Servo 0 - rampaIntakeDireito
-     * Servo 2 - trava do shooter
      *
      * Sensores I2C:
      * I2C 1 - sensorEsquerdaFunil (desligado)
@@ -58,8 +55,7 @@ public class RobotHardwares {
      *
      * SERVO HUB
      *
-     * Servo 3 - Flor esquerda
-     * Servo 5 - Flor direita
+     * Servo 5 - Flor esquerda
      *
      * ==========================================
      *
@@ -106,22 +102,10 @@ public class RobotHardwares {
                     "motor do intake/transfer",
                     DcMotorEx.class
             );
-    public static HardwareDevicesSpec<Servo> rampaIntakeDireito = BaseHardware.servo0e
-            .withIdentity(
-                    "intake.rampa.servo.direita",
-                    "servo do lado direito da rampa do intake pra coletar na flor",
-                    Servo.class
-            );
-    public static HardwareDevicesSpec<Servo> rampaIntakeEsquerdo = BaseHardware.servo4s
-            .withIdentity(
-                    "intake.rampa.servo.esquerdo",
-                    "servo do lado esquerdo da rampa do intake pra coletar na flor",
-                    Servo.class
-            );
     public static HardwareDevicesSpec<Servo> flower = BaseHardware.servo5c
             .withIdentity(
                     "intake.flower.servo",
-                    "servo do Flower",
+                    "servo da Flower",
                     Servo.class
             );
     // TODO OUTTAKE

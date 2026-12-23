@@ -28,15 +28,15 @@ public class SuckIntake {
     public static double velSuckAuto = 1, velExpelirAuto = -1, velStopped = 0;
     private boolean controleManual;
     public static double maxPowerTransfer = 1, maxPowerIntake = 1;
-    Gamepad gamepad;
+     private final Gamepad gamepad;
     private final HashMap<EstadosSuckIntake, Runnable> atualizarEstadosSuckIntake = new HashMap<>();
     public SuckIntake(HardwareMap hardwareMap, Gamepad gamepad) {
         suckIntake = hardwareMap.get(RobotHardwares.intake.getDeviceType(), RobotHardwares.intake.getConfigName());
         suckIntake.setDirection(DcMotorSimple.Direction.REVERSE);
         this.gamepad = gamepad;
+        gerenciarEstados();
         estadosSuckIntake = EstadosSuckIntake.STOPPED;
         lastState = null;
-        gerenciarEstados();
     }
     private void coleta(boolean controleManual, double maxPower) {
         if (controleManual) {
@@ -60,14 +60,11 @@ public class SuckIntake {
                 suckIntake.setPower(velExpelirAuto);
             }
         }
-        private void setPower(double power) {
-        suckIntake.setPower(power);
-        }
     private void gerenciarEstados() {
         atualizarEstadosSuckIntake.put(EstadosSuckIntake.COLETA, () -> coleta(this.controleManual, maxPowerIntake));
         atualizarEstadosSuckIntake.put(EstadosSuckIntake.EXPELIR, () -> expelir(this.controleManual));
-        atualizarEstadosSuckIntake.put(EstadosSuckIntake.TRANSFER, () -> setPower(maxPowerTransfer));
-        atualizarEstadosSuckIntake.put(EstadosSuckIntake.STOPPED, () -> setPower(velStopped));
+        atualizarEstadosSuckIntake.put(EstadosSuckIntake.TRANSFER, () -> suckIntake.setPower(maxPowerTransfer));
+        atualizarEstadosSuckIntake.put(EstadosSuckIntake.STOPPED, () -> suckIntake.setPower(velStopped));
     }
     private void atualizarIntake() {
         if(estadosSuckIntake == null) {
@@ -103,8 +100,8 @@ public class SuckIntake {
     }
     public void run(boolean controleManual) {
         this.controleManual = controleManual;
-        atualizarIntake();
         comportamentoIntake();
+        atualizarIntake();
     }
     public void telemetryFeedBack(Telemetry telemetry) {
         telemetry.addData("potencia", suckIntake.getPower());
