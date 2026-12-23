@@ -70,14 +70,12 @@ public class SuckIntake {
         }
     }
     private void comportamentoIntake() {
-        if(gamepad.right_trigger > 0 || estadosSuckIntake == EstadosSuckIntake.COLETA && lastState != EstadosSuckIntake.COLETA) {
-            lastState = EstadosSuckIntake.COLETA;
-        } else if (gamepad.left_trigger > 0 || estadosSuckIntake == EstadosSuckIntake.EXPELIR && lastState != EstadosSuckIntake.EXPELIR) {
-            lastState = EstadosSuckIntake.EXPELIR;
-        } else if (estadosSuckIntake == EstadosSuckIntake.STOPPED && lastState != EstadosSuckIntake.STOPPED) {
-            lastState = EstadosSuckIntake.STOPPED;
-        } else if (estadosSuckIntake == EstadosSuckIntake.TRANSFER && lastState != EstadosSuckIntake.TRANSFER) {
-            lastState = EstadosSuckIntake.TRANSFER;
+        if(gamepad.right_trigger > 0  && lastState != EstadosSuckIntake.COLETA) {
+            estadosSuckIntake = EstadosSuckIntake.COLETA;
+        } else if (gamepad.left_trigger > 0 && lastState != EstadosSuckIntake.EXPELIR) {
+            estadosSuckIntake = EstadosSuckIntake.EXPELIR;
+        } else if (controleManual) {
+            estadosSuckIntake = EstadosSuckIntake.STOPPED;
         }
     }
 
