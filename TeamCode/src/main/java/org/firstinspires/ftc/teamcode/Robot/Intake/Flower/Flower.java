@@ -23,23 +23,22 @@ public class Flower {
     @Setter
     @Getter
     public EstadosFlower estadosFlower;
-    public EstadosFlower lastState;
-    private final Gamepad gamepad;
-    private boolean ultimoAperto;
+    private EstadosFlower lastState;
     private final HashMap<EstadosFlower, Runnable> atualizarEstadosFlower = new HashMap<>();
-
-    public Flower(HardwareMap hardwareMap, Gamepad gamepad) {
+    public Flower(HardwareMap hardwareMap) {
         flower = hardwareMap.get(RobotHardwares.flower.getDeviceType(), RobotHardwares.flower.getConfigName());
-        this.gamepad = gamepad;
         gerenciarFlower();
         estadosFlower = EstadosFlower.COLETA;
         lastState = null;
 
     }
+    // funcao que diz oq a flower faz em cada estado
     private void gerenciarFlower() {
         atualizarEstadosFlower.put(EstadosFlower.COLETA, () -> flower.setPosition(coletaPosition));
         atualizarEstadosFlower.put(EstadosFlower.ESPERA, () -> flower.setPosition(esperaPosition));
     }
+
+    //funcao responsavel por atualizar o estado da flower
     private void atualizarFlower() {
         if(estadosFlower == null || lastState == estadosFlower) {
             return;
@@ -50,18 +49,13 @@ public class Flower {
         }
         lastState = estadosFlower;
     }
-    private void comportamentoFlower() {
-        boolean botaoApertado = gamepad.left_bumper && !ultimoAperto;
-        ultimoAperto = gamepad.left_bumper;
-        if(!botaoApertado) {
-            return;
-        }
-        estadosFlower = (estadosFlower == EstadosFlower.COLETA) ? EstadosFlower.ESPERA :EstadosFlower.COLETA;
-    }
+
+    // funcao run da flower
     public void run() {
         atualizarFlower();
-        comportamentoFlower();
     }
+
+    // funcoes para pegar telemetria das coisas
     public void telemetryFeedBack(TelemetryManager telemetry) {
         telemetry.addData("posicao flower", flower.getPosition());
         telemetry.addData("numero da porta flower", RobotHardwares.flower.getPorta());

@@ -5,7 +5,6 @@ import com.bylazar.configurables.annotations.Configurable;
 import com.bylazar.telemetry.TelemetryManager;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
-import com.qualcomm.robotcore.hardware.Gamepad;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
@@ -28,20 +27,19 @@ public class SuckIntake {
     public static double velSuckAuto = 1, velExpelirAuto = -1, velStopped = 0;
     private boolean controleManual;
     public static double maxPowerTransfer = 1, maxPowerIntake = 1;
-     private final Gamepad gamepad;
+    private double potenciaColeta, potenciaExpelir;
     private final HashMap<EstadosSuckIntake, Runnable> atualizarEstadosSuckIntake = new HashMap<>();
-    public SuckIntake(HardwareMap hardwareMap, Gamepad gamepad) {
+    public SuckIntake(HardwareMap hardwareMap) {
         suckIntake = hardwareMap.get(RobotHardwares.intake.getDeviceType(), RobotHardwares.intake.getConfigName());
         suckIntake.setDirection(DcMotorSimple.Direction.REVERSE);
-        this.gamepad = gamepad;
         gerenciarEstados();
         estadosSuckIntake = EstadosSuckIntake.STOPPED;
         lastState = null;
     }
-    private void coleta(boolean controleManual, double maxPower) {
+    private void coleta() {
         if (controleManual) {
-            if (gamepad.right_trigger > 0) {
-                suckIntake.setPower(gamepad.right_trigger * maxPower);
+            if (potenciaColeta > 0) {
+                suckIntake.setPower(potenciaColeta * maxPowerIntake);
             } else {
                 suckIntake.setPower(0);
             }
@@ -49,20 +47,20 @@ public class SuckIntake {
             suckIntake.setPower(velSuckAuto);
         }
     }
-        private void expelir(boolean controleManual) {
-            if (controleManual) {
-                if (gamepad.left_trigger > 0) {
-                    suckIntake.setPower(-gamepad.left_trigger);
-                } else {
-                    suckIntake.setPower(0);
-                }
+    private void expelir() {
+        if (controleManual) {
+            if (potenciaExpelir > 0) {
+                suckIntake.setPower(-potenciaExpelir);
             } else {
-                suckIntake.setPower(velExpelirAuto);
+                suckIntake.setPower(0);
             }
+        } else {
+            suckIntake.setPower(velExpelirAuto);
         }
+    }
     private void gerenciarEstados() {
-        atualizarEstadosSuckIntake.put(EstadosSuckIntake.COLETA, () -> coleta(this.controleManual, maxPowerIntake));
-        atualizarEstadosSuckIntake.put(EstadosSuckIntake.EXPELIR, () -> expelir(this.controleManual));
+        atualizarEstadosSuckIntake.put(EstadosSuckIntake.COLETA, this::coleta);
+        atualizarEstadosSuckIntake.put(EstadosSuckIntake.EXPELIR, this::expelir);
         atualizarEstadosSuckIntake.put(EstadosSuckIntake.TRANSFER, () -> suckIntake.setPower(maxPowerTransfer));
         atualizarEstadosSuckIntake.put(EstadosSuckIntake.STOPPED, () -> suckIntake.setPower(velStopped));
     }
@@ -82,25 +80,10 @@ public class SuckIntake {
              lastState = estadosSuckIntake;
          }
     }
-    private void comportamentoIntake() {
-        if (!controleManual) {
-            return;
-        }
-        if(gamepad.right_trigger > 0 ) {
-            if(lastState != EstadosSuckIntake.COLETA) {
-            estadosSuckIntake = EstadosSuckIntake.COLETA;
-            }
-        } else if (gamepad.left_trigger > 0) {
-            if(lastState != EstadosSuckIntake.EXPELIR) {
-                estadosSuckIntake = EstadosSuckIntake.EXPELIR;
-            }
-        } else if (lastState != EstadosSuckIntake.STOPPED) {
-            estadosSuckIntake = EstadosSuckIntake.STOPPED;
-        }
-    }
-    public void run(boolean controleManual) {
+    public void run(boolean controleManual, double potenciaColeta, double potenciaExpelir) {
         this.controleManual = controleManual;
-        comportamentoIntake();
+        this.potenciaExpelir = potenciaExpelir;
+        this.potenciaColeta = potenciaColeta;
         atualizarIntake();
     }
     public void telemetryFeedBack(Telemetry telemetry) {
