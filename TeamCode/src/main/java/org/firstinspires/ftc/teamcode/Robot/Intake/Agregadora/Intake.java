@@ -13,10 +13,17 @@ import org.firstinspires.ftc.teamcode.Robot.Intake.SuckIntake.SuckIntake;
 
 import java.util.HashMap;
 
+import lombok.Getter;
+import lombok.Setter;
+
 public class Intake {
     private final SuckIntake suckIntake;
     private final Flower flower;
-    private boolean controleManual;
+    private final boolean controleManual;
+    @Setter
+    @Getter
+    private EstadosIntake estadosIntake;
+    private EstadosIntake lastState;
     private final HashMap <EstadosIntake, Command> atualizarEstadosIntake = new HashMap<>();
     public Intake(HardwareMap hardwareMap, boolean controleManual) {
         this.controleManual = controleManual;
@@ -101,12 +108,23 @@ public class Intake {
             return sequential(
                     instant(() -> {
                         suckIntake.setEstadosSuckIntake(EstadosSuckIntake.TRANSFER);
-                            flower.setEstadosFlower(EstadosFlower.ESPERA);
+                        flower.setEstadosFlower(EstadosFlower.ESPERA);
                     })
             );
         }
     }
+    private void atualizarIntake() {
+        if(estadosIntake == null || estadosIntake == lastState) {
+            return;
+        }
+        Command acao = atualizarEstadosIntake.get(estadosIntake);
+        if(acao != null) {
+            acao.schedule();
+        }
+        lastState = estadosIntake;
+    }
     public void run(double potenciaColeta, double potenciaExpelir) {
+        atualizarIntake();
         suckIntake.run(potenciaColeta, potenciaExpelir);
         flower.run();
     }
