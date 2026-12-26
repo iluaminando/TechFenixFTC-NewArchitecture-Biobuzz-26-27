@@ -84,6 +84,9 @@ public class Shooter {
      }
      //funcao que retorna qnd o shooter está pronto para lancar
      public boolean atingiuVelocidade() {
+        if(estadosShooter != lastState) {
+            return false;
+        }
         return shooterConfigurado.getRPMFLywheel() >= targetVel - margem;
      }
 

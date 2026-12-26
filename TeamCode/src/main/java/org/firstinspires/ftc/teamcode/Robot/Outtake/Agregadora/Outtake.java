@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.Robot.Outtake.Agregadora;
 
 import static com.pedropathing.ivy.commands.Commands.instant;
+import static com.pedropathing.ivy.commands.Commands.waitUntil;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 
 import com.bylazar.telemetry.TelemetryManager;
@@ -38,40 +39,25 @@ public class Outtake {
         gerenciarOuttake();
     }
     private void gerenciarOuttake() {
-       fsmOuttake.put(EstadosOuttake.LANCAMENTO_CURTO, lancamentoCurto());
-       fsmOuttake.put(EstadosOuttake.LANCAMENTO_MEDIO, lancamentoMedio());
-       fsmOuttake.put(EstadosOuttake.LANCAMENTO_LONGO, lancamentoLongo());
+       fsmOuttake.put(EstadosOuttake.LANCAMENTO_CURTO, lancamento(EstadosShooter.LACAMENTO_CURTO));
+       fsmOuttake.put(EstadosOuttake.LANCAMENTO_MEDIO, lancamento(EstadosShooter.LANCAMENTO_MEDIO));
+       fsmOuttake.put(EstadosOuttake.LANCAMENTO_LONGO, lancamento(EstadosShooter.LANCAMENTO_LONGO));
        fsmOuttake.put(EstadosOuttake.AUTOMATICO, automatico());
        fsmOuttake.put(EstadosOuttake.FIXO, fixo());
        fsmOuttake.put(EstadosOuttake.ABERTO, aberto());
        fsmOuttake.put(EstadosOuttake.FECHADO, fechado());
        fsmOuttake.put(EstadosOuttake.STOPPED, stopped());
     }
-    private Command lancamentoCurto() {
+    private Command lancamento(EstadosShooter estado) {
         return sequential(
+                instant(() -> shooter.setEstadosShooter(estado)),
+
+                waitUntil(() ->
+                        shooter.getEstadosShooter() != estado || shooterPronto()
+                ),
+
                 instant(() -> {
-                    shooter.setEstadosShooter(EstadosShooter.LACAMENTO_CURTO);
-                    if(shooterPronto()) {
-                        trava.setEstadosTrava(EstadosTrava.ABERTA);
-                    }
-        })
-        );
-    }
-    private Command lancamentoMedio() {
-        return sequential(
-                instant(() -> {
-                    shooter.setEstadosShooter(EstadosShooter.LANCAMENTO_MEDIO);
-                    if(shooterPronto()) {
-                        trava.setEstadosTrava(EstadosTrava.ABERTA);
-                    }
-                })
-        );
-    }
-    private Command lancamentoLongo() {
-        return sequential(
-                instant(() -> {
-                    shooter.setEstadosShooter(EstadosShooter.LANCAMENTO_LONGO);
-                    if(shooterPronto()) {
+                    if (shooter.getEstadosShooter() == estado && shooterPronto()) {
                         trava.setEstadosTrava(EstadosTrava.ABERTA);
                     }
                 })
