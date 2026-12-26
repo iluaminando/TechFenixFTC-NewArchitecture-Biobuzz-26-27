@@ -57,25 +57,19 @@ public class Torreta {
         this.targetAngle = targetAngle;
     }
     private void gerenciarTorreta(double robotAngle, double angAlvo) {
-        if(estadosTorreta != lastState) {
-        switch(estadosTorreta) {
-            case FIXO:
-                setTarget(fixedAngle);
-                break;
-            case STOPPED:
-                torreta.setPower(0);
-        }
-        if(estadosTorreta == EstadosTorreta.AUTOMATICO) {
+        if(estadosTorreta != lastState && estadosTorreta == EstadosTorreta.FIXO) {
+            setTarget(fixedAngle);
+        } else if(estadosTorreta == EstadosTorreta.AUTOMATICO) {
             setTarget(AngleControl.getFixedTarget(robotAngle, angAlvo));
         }
         lastState = estadosTorreta;
-        }
     }
     public void run(double robotAngle, double angAlvo) {
         angleAtual = AngleControl.convertionTicksTooDregrees( throughtBore.getCurrentPosition(), 1);
         gerenciarTorreta(robotAngle, angAlvo);
         pid = pid(targetAngle,angleAtual);
         torreta.setPower(pid);
+
     }
     public void TelemetryFeedBack(Telemetry telemetry) {
         monitor.telemetria(telemetry);
@@ -87,6 +81,7 @@ public class Torreta {
         telemetry.addData("p", p);
         telemetry.addData("erro", erro);
         telemetry.addData("Estado atual", estadosTorreta);
+        telemetry.addData("Last State", lastState);
         telemetry.update();
     }
 
@@ -100,6 +95,7 @@ public class Torreta {
         telemetry.addData("p", p);
         telemetry.addData("erro", erro);
         telemetry.addData("Estado atual", estadosTorreta);
+        telemetry.addData("Last State", lastState);
         telemetry.update();
     }
 }
