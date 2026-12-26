@@ -19,7 +19,7 @@ public class AngleControl {
         return (ticks * angleFC) * direcao;
 
     }
-    public static double getFixedAngle(double angAlvo,double robotAngle) {
+    public static double getFixedTarget(double angAlvo, double robotAngle) {
         angleResultado = angAlvo - robotAngle;
         // aqui ele garante que todos os valores a cima de 180 sejam jogados para dentro de -180 e 180
         if (angleResultado > 180) {
