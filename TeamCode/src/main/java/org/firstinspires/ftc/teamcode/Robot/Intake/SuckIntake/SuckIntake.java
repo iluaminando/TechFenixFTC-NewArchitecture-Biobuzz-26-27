@@ -29,7 +29,8 @@ public class SuckIntake {
     public static double maxPowerTransfer = 1, maxPowerIntake = 1;
     private double potenciaColeta, potenciaExpelir;
     private final HashMap<EstadosSuckIntake, Runnable> atualizarEstadosSuckIntake = new HashMap<>();
-    public SuckIntake(HardwareMap hardwareMap) {
+    public SuckIntake(HardwareMap hardwareMap, boolean controleManual) {
+        this.controleManual = controleManual;
         suckIntake = hardwareMap.get(RobotHardwares.intake.getDeviceType(), RobotHardwares.intake.getConfigName());
         suckIntake.setDirection(DcMotorSimple.Direction.REVERSE);
         gerenciarEstados();
@@ -80,8 +81,7 @@ public class SuckIntake {
              lastState = estadosSuckIntake;
          }
     }
-    public void run(boolean controleManual, double potenciaColeta, double potenciaExpelir) {
-        this.controleManual = controleManual;
+    public void run( double potenciaColeta, double potenciaExpelir) {
         this.potenciaExpelir = potenciaExpelir;
         this.potenciaColeta = potenciaColeta;
         atualizarIntake();

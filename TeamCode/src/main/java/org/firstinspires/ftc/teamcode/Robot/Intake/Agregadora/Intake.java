@@ -18,9 +18,11 @@ public class Intake {
     private final Flower flower;
     private boolean controleManual;
     private final HashMap <EstadosIntake, Command> atualizarEstadosIntake = new HashMap<>();
-    public Intake(HardwareMap hardwareMap) {
-        suckIntake = new SuckIntake(hardwareMap);
+    public Intake(HardwareMap hardwareMap, boolean controleManual) {
+        this.controleManual = controleManual;
+        suckIntake = new SuckIntake(hardwareMap, controleManual);
         flower = new Flower(hardwareMap);
+        gerenciarIntake();
     }
      private void gerenciarIntake() {
         atualizarEstadosIntake.put(EstadosIntake.COLETA, coleta());
@@ -37,8 +39,10 @@ public class Intake {
         );
         } else {
             return sequential(
-                    instant(() -> flower.setEstadosFlower(EstadosFlower.ESPERA)),
-                    instant(() -> suckIntake.setEstadosSuckIntake(EstadosSuckIntake.COLETA))
+                    instant(() -> {
+                        flower.setEstadosFlower(EstadosFlower.ESPERA);
+                        suckIntake.setEstadosSuckIntake(EstadosSuckIntake.COLETA);
+                    })
             );
         }
      }
@@ -49,8 +53,10 @@ public class Intake {
             );
         } else {
             return sequential(
-               instant(() -> suckIntake.setEstadosSuckIntake(EstadosSuckIntake.COLETA)),
-               instant(() -> flower.setEstadosFlower(EstadosFlower.COLETA))
+               instant(() -> {
+                   suckIntake.setEstadosSuckIntake(EstadosSuckIntake.COLETA);
+                   flower.setEstadosFlower(EstadosFlower.COLETA);
+               })
             );
         }
     }
@@ -61,8 +67,9 @@ public class Intake {
             );
         } else {
             return sequential(
-                    instant(() -> suckIntake.setEstadosSuckIntake(EstadosSuckIntake.STOPPED)),
-                    instant(() -> flower.setEstadosFlower(EstadosFlower.ESPERA))
+                    instant(() -> {
+                        suckIntake.setEstadosSuckIntake(EstadosSuckIntake.STOPPED);
+                        flower.setEstadosFlower(EstadosFlower.ESPERA);})
             );
         }
     }
@@ -73,8 +80,10 @@ public class Intake {
             );
         } else {
             return sequential(
-                    instant(() -> flower.setEstadosFlower(EstadosFlower.ESPERA)),
-                    instant(() -> suckIntake.setEstadosSuckIntake(EstadosSuckIntake.EXPELIR))
+                    instant(() -> {
+                        flower.setEstadosFlower(EstadosFlower.ESPERA);
+                        suckIntake.setEstadosSuckIntake(EstadosSuckIntake.EXPELIR);
+                    })
             );
         }
     }
@@ -90,14 +99,15 @@ public class Intake {
             );
         } else {
             return sequential(
-                    instant(() -> suckIntake.setEstadosSuckIntake(EstadosSuckIntake.TRANSFER)),
-                    instant(() -> flower.setEstadosFlower(EstadosFlower.ESPERA))
+                    instant(() -> {
+                        suckIntake.setEstadosSuckIntake(EstadosSuckIntake.TRANSFER);
+                            flower.setEstadosFlower(EstadosFlower.ESPERA);
+                    })
             );
         }
     }
-    public void run(boolean controleManual, double potenciaColeta, double potenciaExpelir) {
-        this.controleManual = controleManual;
-        suckIntake.run(controleManual, potenciaColeta, potenciaExpelir);
+    public void run(double potenciaColeta, double potenciaExpelir) {
+        suckIntake.run(potenciaColeta, potenciaExpelir);
         flower.run();
     }
 }
