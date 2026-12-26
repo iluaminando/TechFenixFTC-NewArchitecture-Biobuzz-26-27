@@ -3,7 +3,6 @@ package org.firstinspires.ftc.teamcode.Robot.Intake.Flower;
 import com.acmerobotics.dashboard.config.Config;
 import com.bylazar.configurables.annotations.Configurable;
 import com.bylazar.telemetry.TelemetryManager;
-import com.qualcomm.robotcore.hardware.Gamepad;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.Servo;
 
@@ -24,7 +23,7 @@ public class Flower {
     @Getter
     public EstadosFlower estadosFlower;
     private EstadosFlower lastState;
-    private final HashMap<EstadosFlower, Runnable> atualizarEstadosFlower = new HashMap<>();
+    private final HashMap<EstadosFlower, Runnable> fsmFlower = new HashMap<>();
     public Flower(HardwareMap hardwareMap) {
         flower = hardwareMap.get(RobotHardwares.flower.getDeviceType(), RobotHardwares.flower.getConfigName());
         gerenciarFlower();
@@ -34,8 +33,8 @@ public class Flower {
     }
     // funcao que diz oq a flower faz em cada estado
     private void gerenciarFlower() {
-        atualizarEstadosFlower.put(EstadosFlower.COLETA, () -> flower.setPosition(coletaPosition));
-        atualizarEstadosFlower.put(EstadosFlower.ESPERA, () -> flower.setPosition(esperaPosition));
+        fsmFlower.put(EstadosFlower.COLETA, () -> flower.setPosition(coletaPosition));
+        fsmFlower.put(EstadosFlower.ESPERA, () -> flower.setPosition(esperaPosition));
     }
 
     //funcao responsavel por atualizar o estado da flower
@@ -43,7 +42,7 @@ public class Flower {
         if(estadosFlower == null || lastState == estadosFlower) {
             return;
         }
-         Runnable acao = atualizarEstadosFlower.get(estadosFlower);
+         Runnable acao = fsmFlower.get(estadosFlower);
         if(acao != null) {
             acao.run();
         }

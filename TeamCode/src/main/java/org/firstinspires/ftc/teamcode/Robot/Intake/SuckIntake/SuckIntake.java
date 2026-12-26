@@ -28,7 +28,7 @@ public class SuckIntake {
     private boolean controleManual;
     public static double maxPowerTransfer = 1, maxPowerIntake = 1;
     private double potenciaColeta, potenciaExpelir;
-    private final HashMap<EstadosSuckIntake, Runnable> atualizarEstadosSuckIntake = new HashMap<>();
+    private final HashMap<EstadosSuckIntake, Runnable> fsmSuckIntake = new HashMap<>();
     public SuckIntake(HardwareMap hardwareMap, boolean controleManual) {
         this.controleManual = controleManual;
         suckIntake = hardwareMap.get(RobotHardwares.intake.getDeviceType(), RobotHardwares.intake.getConfigName());
@@ -60,10 +60,10 @@ public class SuckIntake {
         }
     }
     private void gerenciarEstados() {
-        atualizarEstadosSuckIntake.put(EstadosSuckIntake.COLETA, this::coleta);
-        atualizarEstadosSuckIntake.put(EstadosSuckIntake.EXPELIR, this::expelir);
-        atualizarEstadosSuckIntake.put(EstadosSuckIntake.TRANSFER, () -> suckIntake.setPower(maxPowerTransfer));
-        atualizarEstadosSuckIntake.put(EstadosSuckIntake.STOPPED, () -> suckIntake.setPower(velStopped));
+        fsmSuckIntake.put(EstadosSuckIntake.COLETA, this::coleta);
+        fsmSuckIntake.put(EstadosSuckIntake.EXPELIR, this::expelir);
+        fsmSuckIntake.put(EstadosSuckIntake.TRANSFER, () -> suckIntake.setPower(maxPowerTransfer));
+        fsmSuckIntake.put(EstadosSuckIntake.STOPPED, () -> suckIntake.setPower(velStopped));
     }
     private void atualizarIntake() {
         if(estadosSuckIntake == null) {
@@ -71,7 +71,7 @@ public class SuckIntake {
         }
         boolean estadoMudou = lastState != estadosSuckIntake;
          if( estadoMudou || estadosSuckIntake == EstadosSuckIntake.COLETA || estadosSuckIntake == EstadosSuckIntake.EXPELIR) {
-             Runnable acao = atualizarEstadosSuckIntake.get(estadosSuckIntake);
+             Runnable acao = fsmSuckIntake.get(estadosSuckIntake);
 
              if (acao != null) {
                  acao.run();

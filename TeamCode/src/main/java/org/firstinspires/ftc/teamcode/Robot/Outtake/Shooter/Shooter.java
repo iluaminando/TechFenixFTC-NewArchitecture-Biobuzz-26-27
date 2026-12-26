@@ -34,7 +34,7 @@ public class Shooter {
     public static double margem_Perto = 50, margem_Medio = 75, margem_Longe = 0, margem_Stopped = 0;
     public static double velCurto, velMedio, velLongo, velStopped = 0;
     private double targetVel, margem;
-    private final HashMap<EstadosShooter, Runnable> atualizarEstadosShooter = new HashMap<>();
+    private final HashMap<EstadosShooter, Runnable> fsmShooter = new HashMap<>();
     public Shooter(HardwareMap hardwareMap, ElapsedTime time) {
         shooter = hardwareMap.get(RobotHardwares.shooter.getDeviceType(), RobotHardwares.shooter.getConfigName());
         shooter.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
@@ -47,7 +47,7 @@ public class Shooter {
     }
 
     // funcao do pf do shooter
-    public double pf(double batteryVoltage) {
+    private double pf(double batteryVoltage) {
         if (targetVel <= 0 || batteryVoltage <= 0) {
             return 0;
         }
@@ -60,10 +60,10 @@ public class Shooter {
 
     // funcao que define oq acontece em cada estado
     private void gerenciarShooter() {
-        atualizarEstadosShooter.put(EstadosShooter.LACAMENTO_CURTO, () -> setTarget_Margem(velCurto, margem_Perto));
-        atualizarEstadosShooter.put(EstadosShooter.LANCAMENTO_MEDIO, () -> setTarget_Margem(velMedio, margem_Medio));
-        atualizarEstadosShooter.put(EstadosShooter.LANCAMENTO_LONGO, () -> setTarget_Margem(velLongo, margem_Longe));
-        atualizarEstadosShooter.put(EstadosShooter.STOPPED, () -> setTarget_Margem(velStopped, margem_Stopped));
+        fsmShooter.put(EstadosShooter.LACAMENTO_CURTO, () -> setTarget_Margem(velCurto, margem_Perto));
+        fsmShooter.put(EstadosShooter.LANCAMENTO_MEDIO, () -> setTarget_Margem(velMedio, margem_Medio));
+        fsmShooter.put(EstadosShooter.LANCAMENTO_LONGO, () -> setTarget_Margem(velLongo, margem_Longe));
+        fsmShooter.put(EstadosShooter.STOPPED, () -> setTarget_Margem(velStopped, margem_Stopped));
     }
 
     //funcao que atualiza o estado do shooter
@@ -71,7 +71,7 @@ public class Shooter {
         if(estadosShooter == null || lastState == estadosShooter) {
             return;
         }
-        Runnable acao = atualizarEstadosShooter.get(estadosShooter);
+        Runnable acao = fsmShooter.get(estadosShooter);
         if(acao != null) {
             acao.run();
         }

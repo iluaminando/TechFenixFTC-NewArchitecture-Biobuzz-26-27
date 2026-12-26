@@ -23,7 +23,7 @@ public class Trava {
     @Getter
     private EstadosTrava estadosTrava;
     private EstadosTrava lastState;
-    private final HashMap<EstadosTrava, Runnable> atualizarEstadosTrava = new HashMap<>();
+    private final HashMap<EstadosTrava, Runnable> fsmTrava = new HashMap<>();
     public Trava(HardwareMap hardwareMap) {
         trava = hardwareMap.get(RobotHardwares.trava.getDeviceType(), RobotHardwares.trava.getConfigName());
         gerenciarTrava();
@@ -31,8 +31,8 @@ public class Trava {
         lastState = null;
     }
     private void gerenciarTrava() {
-        atualizarEstadosTrava.put(EstadosTrava.ABERTA, () -> trava.setPosition(openPosition));
-        atualizarEstadosTrava.put(EstadosTrava.FECHADA, () -> trava.setPosition(closePosition));
+        fsmTrava.put(EstadosTrava.ABERTA, () -> trava.setPosition(openPosition));
+        fsmTrava.put(EstadosTrava.FECHADA, () -> trava.setPosition(closePosition));
     }
 
     //funcao responsavel por atualizar o estado da trava
@@ -40,7 +40,7 @@ public class Trava {
         if(estadosTrava == null || lastState == estadosTrava) {
             return;
         }
-        Runnable acao = atualizarEstadosTrava.get(estadosTrava);
+        Runnable acao = fsmTrava.get(estadosTrava);
         if(acao != null) {
             acao.run();
         }

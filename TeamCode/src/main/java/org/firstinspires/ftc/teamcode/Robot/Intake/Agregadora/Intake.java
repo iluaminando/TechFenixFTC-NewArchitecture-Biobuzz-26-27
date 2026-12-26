@@ -3,9 +3,11 @@ package org.firstinspires.ftc.teamcode.Robot.Intake.Agregadora;
 import static com.pedropathing.ivy.commands.Commands.instant;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 
+import com.bylazar.telemetry.TelemetryManager;
 import com.pedropathing.ivy.Command;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
+import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.Robot.Intake.Flower.EstadosFlower;
 import org.firstinspires.ftc.teamcode.Robot.Intake.Flower.Flower;
 import org.firstinspires.ftc.teamcode.Robot.Intake.SuckIntake.EstadosSuckIntake;
@@ -24,7 +26,7 @@ public class Intake {
     @Getter
     private EstadosIntake estadosIntake;
     private EstadosIntake lastState;
-    private final HashMap <EstadosIntake, Command> atualizarEstadosIntake = new HashMap<>();
+    private final HashMap <EstadosIntake, Command> fsmIntake = new HashMap<>();
     public Intake(HardwareMap hardwareMap, boolean controleManual) {
         this.controleManual = controleManual;
         suckIntake = new SuckIntake(hardwareMap, controleManual);
@@ -32,12 +34,12 @@ public class Intake {
         gerenciarIntake();
     }
      private void gerenciarIntake() {
-        atualizarEstadosIntake.put(EstadosIntake.COLETA, coleta());
-        atualizarEstadosIntake.put(EstadosIntake.COLETA_FLOWER, coleta_Flower());
-        atualizarEstadosIntake.put(EstadosIntake.STOPPED, stopped());
-        atualizarEstadosIntake.put(EstadosIntake.EXPELIR, expelir());
-        atualizarEstadosIntake.put(EstadosIntake.ESPERA, espera());
-        atualizarEstadosIntake.put(EstadosIntake.TRANSFER, transfer());
+        fsmIntake.put(EstadosIntake.COLETA, coleta());
+        fsmIntake.put(EstadosIntake.COLETA_FLOWER, coleta_Flower());
+        fsmIntake.put(EstadosIntake.STOPPED, stopped());
+        fsmIntake.put(EstadosIntake.EXPELIR, expelir());
+        fsmIntake.put(EstadosIntake.ESPERA, espera());
+        fsmIntake.put(EstadosIntake.TRANSFER, transfer());
      }
      private Command coleta() {
         if(controleManual) {
@@ -117,7 +119,7 @@ public class Intake {
         if(estadosIntake == null || estadosIntake == lastState) {
             return;
         }
-        Command acao = atualizarEstadosIntake.get(estadosIntake);
+        Command acao = fsmIntake.get(estadosIntake);
         if(acao != null) {
             acao.schedule();
         }
@@ -127,6 +129,18 @@ public class Intake {
         atualizarIntake();
         suckIntake.run(potenciaColeta, potenciaExpelir);
         flower.run();
+    }
+    public void suckIntakeTelemetry(Telemetry telemetry) {
+        suckIntake.telemetryFeedBack(telemetry);
+    }
+    public void suckIntakeTelemetry(TelemetryManager telemetry) {
+        suckIntake.telemetryFeedBack(telemetry);
+    }
+    public void flowerTelemetry(Telemetry telemetry) {
+        flower.telemetryFeedBack(telemetry);
+    }
+    public void flowerTelemetry(TelemetryManager telemetry) {
+        flower.telemetryFeedBack(telemetry);
     }
 }
 
