@@ -31,13 +31,17 @@ public class GerenciadorDeTelemetria {
         if (!none) {
             if (shooter || outtakeTelemetry || all) {
                 outtake.shooterTelemetry(telemetry);
-            } else if (torreta || outtakeTelemetry || all) {
+            }
+            if (torreta || outtakeTelemetry || all) {
                 outtake.torretaTelemetry(telemetry);
-            } else if (trava || outtakeTelemetry || all) {
+            }
+            if (trava || outtakeTelemetry || all) {
                 outtake.travaTelemetry(telemetry);
-            } else if (suckIntake || intakeTelemetry || all) {
+            }
+            if (suckIntake || intakeTelemetry || all) {
                 intake.suckIntakeTelemetry(telemetry);
-            } else if (flower || intakeTelemetry || all) {
+            }
+            if (flower || intakeTelemetry || all) {
                 intake.flowerTelemetry(telemetry);
             }
         }
@@ -46,13 +50,17 @@ public class GerenciadorDeTelemetria {
         if (!none) {
             if (shooter || outtakeTelemetry || all) {
                 outtake.shooterTelemetry(telemetry);
-            } else if (torreta || outtakeTelemetry || all) {
+            }
+            if (torreta || outtakeTelemetry || all) {
                 outtake.torretaTelemetry(telemetry);
-            } else if (trava || outtakeTelemetry || all) {
+            }
+            if (trava || outtakeTelemetry || all) {
                 outtake.travaTelemetry(telemetry);
-            } else if (suckIntake || intakeTelemetry || all) {
+            }
+            if (suckIntake || intakeTelemetry || all) {
                 intake.suckIntakeTelemetry(telemetry);
-            } else if (flower || intakeTelemetry || all) {
+            }
+            if (flower || intakeTelemetry || all) {
                 intake.flowerTelemetry(telemetry);
             }
         }

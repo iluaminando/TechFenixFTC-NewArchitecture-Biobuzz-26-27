@@ -51,7 +51,9 @@ public class Outtake {
         return sequential(
                 instant(() -> {
                     shooter.setEstadosShooter(EstadosShooter.LACAMENTO_CURTO);
-                    trava.setEstadosTrava(EstadosTrava.ABERTA);
+                    if(shooterPronto()) {
+                        trava.setEstadosTrava(EstadosTrava.ABERTA);
+                    }
         })
         );
     }
@@ -59,7 +61,9 @@ public class Outtake {
         return sequential(
                 instant(() -> {
                     shooter.setEstadosShooter(EstadosShooter.LANCAMENTO_MEDIO);
-                    trava.setEstadosTrava(EstadosTrava.ABERTA);
+                    if(shooterPronto()) {
+                        trava.setEstadosTrava(EstadosTrava.ABERTA);
+                    }
                 })
         );
     }
@@ -67,7 +71,9 @@ public class Outtake {
         return sequential(
                 instant(() -> {
                     shooter.setEstadosShooter(EstadosShooter.LANCAMENTO_LONGO);
-                    trava.setEstadosTrava(EstadosTrava.ABERTA);
+                    if(shooterPronto()) {
+                        trava.setEstadosTrava(EstadosTrava.ABERTA);
+                    }
                 })
         );
     }
