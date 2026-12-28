@@ -48,9 +48,12 @@ public class Robot {
         fsmRobot.put(EstadosRobot.LANCAMENTO_LONGE, lancamento(EstadosOuttake.LANCAMENTO_LONGO));
         fsmRobot.put(EstadosRobot.COLETA, coleta());
         fsmRobot.put(EstadosRobot.COLETA_FLOWER, coleta_flower());
+        fsmRobot.put(EstadosRobot.TRANSFER, transfer());
+        fsmRobot.put(EstadosRobot.STOPPED, stopped());
     }
     private Command lancamento(EstadosOuttake estadosOuttake) {
         return sequential(
+                instant(() -> intake.setEstadosIntake(EstadosIntake.STOPPED)),
                 instant(() -> outtake.setEstadosOuttake(estadosOuttake)),
 
                 waitUntil(() ->
@@ -90,6 +93,30 @@ public class Robot {
             return instant(() -> intake.setEstadosIntake(EstadosIntake.COLETA_FLOWER));
         }
     }
+    private Command transfer() {
+        return sequential(
+                instant(() -> {
+                    outtake.fecharTrava();
+                    intake.setEstadosIntake(EstadosIntake.TRANSFER);
+                })
+        );
+    }
+    private Command stopped() {
+        if(controleManual) {
+            return sequential(
+                    instant(() -> {
+                        outtake.setEstadosOuttake(EstadosOuttake.STOPPED);
+                    })
+            );
+        } else {
+            return sequential(
+                    instant(() -> {
+                        intake.setEstadosIntake(EstadosIntake.STOPPED);
+                        outtake.setEstadosOuttake(EstadosOuttake.STOPPED);
+                    })
+            );
+        }
+    }
     public void solicitarMudarTrava() {
         outtake.mudarEstadoTrava();
     }
@@ -111,9 +138,9 @@ public class Robot {
         lastState = estadosRobot;
     }
 
-    public void run(double robotAngle, double angAlvo, double poteciaColeta, double potenciaExpelir, TelemetryManager telemetryManager, Telemetry telemetry) {
+    public void run(double poteciaColeta, double potenciaExpelir, TelemetryManager telemetryManager, Telemetry telemetry) {
         atualizarRobot();
-        outtake.run(robotAngle, angAlvo, bateria.getVoltage());
+        outtake.run(0, 0, bateria.getVoltage());
         intake.run(poteciaColeta, potenciaExpelir);
         gerenciadorDeTelemetria.gerenciarTelemetria(telemetry);
         gerenciadorDeTelemetria.gerenciarTelemetria(telemetryManager);
