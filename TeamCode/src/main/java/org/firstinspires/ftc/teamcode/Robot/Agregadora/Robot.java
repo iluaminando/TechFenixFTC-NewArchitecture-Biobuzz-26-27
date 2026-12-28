@@ -84,10 +84,7 @@ public class Robot {
                     })
             );
         } else {
-            return instant(() ->{
-                outtake.setEstadosOuttake(outtake.getEstadosOuttake());
-                intake.setEstadosIntake(EstadosIntake.COLETA);
-            });
+            return instant(() -> intake.setEstadosIntake(EstadosIntake.COLETA));
         }
     }
     private Command expelir() {
@@ -99,10 +96,8 @@ public class Robot {
                     })
             );
         } else {
-            return instant(() ->{
-                outtake.setEstadosOuttake(outtake.getEstadosOuttake());
-                intake.setEstadosIntake(EstadosIntake.EXPELIR);
-            });
+            return instant(() ->
+                intake.setEstadosIntake(EstadosIntake.EXPELIR));
         }
     }
 

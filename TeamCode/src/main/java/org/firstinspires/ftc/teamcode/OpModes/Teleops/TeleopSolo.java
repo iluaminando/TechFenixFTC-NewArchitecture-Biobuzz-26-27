@@ -28,7 +28,6 @@ public class TeleopSolo extends OpMode {
 
     @Override
     public void loop() {
-        robot.run(telemetryManager, telemetry);
         if(gamepad1.a) {
             robot.setEstadosRobot(EstadosRobot.LANCAMENTO_PERTO);
         }
@@ -57,6 +56,7 @@ public class TeleopSolo extends OpMode {
 
         robot.atualizarControlesIntake(expelir(), coleta());
         robot.atualizarControlesMovimentacao(gamepad1.left_stick_y, gamepad1.left_stick_x, gamepad1.right_stick_x);
+        robot.run(telemetryManager, telemetry);
     }
     public double coleta() {
         if(gamepad1.right_trigger > 0) {
