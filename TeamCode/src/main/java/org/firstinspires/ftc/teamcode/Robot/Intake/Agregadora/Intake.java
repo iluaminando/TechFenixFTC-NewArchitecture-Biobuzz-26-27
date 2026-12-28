@@ -38,7 +38,6 @@ public class Intake {
         fsmIntake.put(EstadosIntake.COLETA_FLOWER, coleta_Flower());
         fsmIntake.put(EstadosIntake.STOPPED, stopped());
         fsmIntake.put(EstadosIntake.EXPELIR, expelir());
-        fsmIntake.put(EstadosIntake.ESPERA, espera());
         fsmIntake.put(EstadosIntake.TRANSFER, transfer());
      }
      private Command coleta() {
@@ -96,10 +95,15 @@ public class Intake {
             );
         }
     }
-    private Command espera() {
-        return sequential(
-                instant(() -> flower.setEstadosFlower(EstadosFlower.ESPERA))
-        );
+    public void mudarEstadoFlower() {
+        switch (flower.getEstadosFlower()) {
+            case COLETA:
+                flower.setEstadosFlower(EstadosFlower.ESPERA);
+                break;
+            case ESPERA:
+                flower.setEstadosFlower(EstadosFlower.COLETA);
+                break;
+        }
     }
     private Command transfer() {
         if(controleManual) {

@@ -4,10 +4,13 @@ import static com.pedropathing.ivy.commands.Commands.instant;
 import static com.pedropathing.ivy.commands.Commands.waitUntil;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 
+import com.bylazar.telemetry.TelemetryManager;
 import com.pedropathing.ivy.Command;
 import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.qualcomm.robotcore.hardware.VoltageSensor;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
+import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.Robot.GerenciadorDeTelemetria.GerenciadorDeTelemetria;
 import org.firstinspires.ftc.teamcode.Robot.Intake.Agregadora.EstadosIntake;
 import org.firstinspires.ftc.teamcode.Robot.Intake.Agregadora.Intake;
@@ -28,12 +31,14 @@ public class Robot {
     @Getter
     private EstadosRobot estadosRobot;
     private EstadosRobot lastState;
+    private final VoltageSensor bateria;
     private final boolean controleManual;
     private final HashMap<EstadosRobot, Command> fsmRobot = new HashMap<>();
     public Robot(HardwareMap hardwareMap, ElapsedTime time, boolean controleManual) {
         this.controleManual = controleManual;
         intake = new Intake(hardwareMap, controleManual);
         outtake = new Outtake(hardwareMap, time);
+        bateria = hardwareMap.voltageSensor.iterator().next();
         gerenciadorDeTelemetria = new GerenciadorDeTelemetria(intake, outtake);
         gerenciarRobot();
     }
@@ -65,8 +70,7 @@ public class Robot {
         if(!controleManual) {
             return sequential(
                     instant(() -> {
-                        outtake.setEstadosOuttake(EstadosOuttake.FECHADO
-                        );
+                        outtake.fecharTrava();
                         intake.setEstadosIntake(EstadosIntake.COLETA);
                     })
             );
@@ -78,8 +82,7 @@ public class Robot {
         if(!controleManual) {
             return sequential(
                     instant(() -> {
-                        outtake.setEstadosOuttake(EstadosOuttake.FECHADO
-                        );
+                        outtake.fecharTrava();
                         intake.setEstadosIntake(EstadosIntake.COLETA_FLOWER);
                     })
             );
@@ -87,11 +90,32 @@ public class Robot {
             return instant(() -> intake.setEstadosIntake(EstadosIntake.COLETA_FLOWER));
         }
     }
-    private Command torreta_automatica() {
-        return instant(() -> outtake.setEstadosOuttake(EstadosOuttake.AUTOMATICO));
+    public void solicitarMudarTrava() {
+        outtake.mudarEstadoTrava();
     }
-    private Command torreta_fixa() {
-        return instant(() -> outtake.setEstadosOuttake(EstadosOuttake.FIXO));
+    public void solicitarMudarTorreta() {
+        outtake.mudarEstadoTorreta();
+    }
+    public void solicitarMudarFlower() {
+        intake.mudarEstadoFlower();
+    }
+    private void atualizarRobot() {
+        if(estadosRobot == null || estadosRobot == lastState) {
+            return;
+        }
+        Command acao = fsmRobot.get(estadosRobot);
+
+        if(acao != null) {
+            acao.schedule();
+        }
+        lastState = estadosRobot;
     }
 
+    public void run(double robotAngle, double angAlvo, double poteciaColeta, double potenciaExpelir, TelemetryManager telemetryManager, Telemetry telemetry) {
+        atualizarRobot();
+        outtake.run(robotAngle, angAlvo, bateria.getVoltage());
+        intake.run(poteciaColeta, potenciaExpelir);
+        gerenciadorDeTelemetria.gerenciarTelemetria(telemetry);
+        gerenciadorDeTelemetria.gerenciarTelemetria(telemetryManager);
+    }
 }

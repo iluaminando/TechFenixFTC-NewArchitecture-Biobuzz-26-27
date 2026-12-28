@@ -4,7 +4,6 @@ public enum EstadosIntake {
     COLETA_FLOWER,
     COLETA,
     EXPELIR,
-    ESPERA,
     STOPPED,
     TRANSFER
 

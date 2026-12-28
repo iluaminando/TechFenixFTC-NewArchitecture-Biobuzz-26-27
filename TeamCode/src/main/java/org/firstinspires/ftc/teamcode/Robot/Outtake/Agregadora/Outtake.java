@@ -42,10 +42,6 @@ public class Outtake {
        fsmOuttake.put(EstadosOuttake.LANCAMENTO_CURTO, lancamento(EstadosShooter.LACAMENTO_CURTO));
        fsmOuttake.put(EstadosOuttake.LANCAMENTO_MEDIO, lancamento(EstadosShooter.LANCAMENTO_MEDIO));
        fsmOuttake.put(EstadosOuttake.LANCAMENTO_LONGO, lancamento(EstadosShooter.LANCAMENTO_LONGO));
-       fsmOuttake.put(EstadosOuttake.AUTOMATICO, automatico());
-       fsmOuttake.put(EstadosOuttake.FIXO, fixo());
-       fsmOuttake.put(EstadosOuttake.ABERTO, aberto());
-       fsmOuttake.put(EstadosOuttake.FECHADO, fechado());
        fsmOuttake.put(EstadosOuttake.STOPPED, stopped());
     }
     private Command lancamento(EstadosShooter estado) {
@@ -63,26 +59,7 @@ public class Outtake {
                 })
         );
     }
-    private Command aberto() {
-        return sequential(
-                instant(() -> trava.setEstadosTrava(EstadosTrava.ABERTA))
-        );
-    }
-    private Command fechado() {
-        return sequential(
-                instant(() -> trava.setEstadosTrava(EstadosTrava.FECHADA))
-        );
-    }
-    private Command automatico() {
-        return sequential(
-                instant(() -> torreta.setEstadosTorreta(EstadosTorreta.AUTOMATICO))
-        );
-    }
-    private Command fixo() {
-        return sequential(
-                instant(() -> torreta.setEstadosTorreta(EstadosTorreta.FIXO))
-        );
-    }
+
     private Command stopped() {
         return sequential(
                 instant(() -> {
@@ -101,6 +78,33 @@ public class Outtake {
             acao.schedule();
         }
         lastState = estadosOuttake;
+    }
+    public void mudarEstadoTrava() {
+        switch (trava.getEstadosTrava()) {
+            case ABERTA:
+                trava.setEstadosTrava(EstadosTrava.FECHADA);
+                break;
+            case FECHADA:
+                trava.setEstadosTrava(EstadosTrava.ABERTA);
+                break;
+        }
+    }
+    public void mudarEstadoTorreta() {
+        switch (torreta.getEstadosTorreta()) {
+            case AUTOMATICO:
+                torreta.setEstadosTorreta(EstadosTorreta.FIXO);
+                break;
+            case FIXO:
+                torreta.setEstadosTorreta(EstadosTorreta.AUTOMATICO);
+                break;
+        }
+    }
+    @SuppressWarnings("unused")
+    public void abrirTrava() {
+        trava.setEstadosTrava(EstadosTrava.ABERTA);
+    }
+    public void fecharTrava() {
+        trava.setEstadosTrava(EstadosTrava.FECHADA);
     }
     public void run(double robotAngle, double angAlvo, double batteryVoltage){
         atualizarOuttake();

@@ -18,7 +18,7 @@ import lombok.Setter;
 @Config
 public class Trava {
     private final Servo trava;
-    private double openPosition = 0, closePosition = 0;
+    public static double openPosition = 0, closePosition = 0;
     @Setter
     @Getter
     private EstadosTrava estadosTrava;
