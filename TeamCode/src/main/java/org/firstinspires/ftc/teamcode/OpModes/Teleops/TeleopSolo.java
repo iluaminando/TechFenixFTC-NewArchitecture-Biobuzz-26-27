@@ -55,11 +55,12 @@ public class TeleopSolo extends OpMode {
             robot.solicitarMudarMovimentacao();
         }
 
-        robot.atualizarControlesIntake(coleta(), expelir());
+        robot.atualizarControlesIntake(expelir(), coleta());
         robot.atualizarControlesMovimentacao(gamepad1.left_stick_y, gamepad1.left_stick_x, gamepad1.right_stick_x);
     }
     public double coleta() {
         if(gamepad1.right_trigger > 0) {
+            robot.setEstadosRobot(EstadosRobot.COLETA);
             return gamepad1.right_trigger;
         } else {
             return 0;
@@ -67,6 +68,7 @@ public class TeleopSolo extends OpMode {
     }
     public double expelir() {
         if(gamepad1.left_trigger > 0) {
+            robot.setEstadosRobot(EstadosRobot.EXPELIR);
             return gamepad1.left_trigger;
         } else {
             return 0;

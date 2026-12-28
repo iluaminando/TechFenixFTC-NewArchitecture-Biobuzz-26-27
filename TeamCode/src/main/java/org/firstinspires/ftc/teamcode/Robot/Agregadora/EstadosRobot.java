@@ -5,6 +5,7 @@ public enum EstadosRobot {
     LANCAMENTO_MEDIO,
     LANCAMENTO_LONGE,
     COLETA,
+    EXPELIR,
     TRANSFER,
     COLETA_FLOWER,
     STOPPED

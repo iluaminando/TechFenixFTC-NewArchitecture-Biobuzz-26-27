@@ -52,6 +52,7 @@ public class Robot {
         fsmRobot.put(EstadosRobot.LANCAMENTO_MEDIO, lancamento(EstadosOuttake.LANCAMENTO_MEDIO));
         fsmRobot.put(EstadosRobot.LANCAMENTO_LONGE, lancamento(EstadosOuttake.LANCAMENTO_LONGO));
         fsmRobot.put(EstadosRobot.COLETA, coleta());
+        fsmRobot.put(EstadosRobot.EXPELIR, expelir());
         fsmRobot.put(EstadosRobot.COLETA_FLOWER, coleta_flower());
         fsmRobot.put(EstadosRobot.TRANSFER, transfer());
         fsmRobot.put(EstadosRobot.STOPPED, stopped());
@@ -83,9 +84,28 @@ public class Robot {
                     })
             );
         } else {
-            return instant(() -> intake.setEstadosIntake(EstadosIntake.COLETA));
+            return instant(() ->{
+                outtake.setEstadosOuttake(outtake.getEstadosOuttake());
+                intake.setEstadosIntake(EstadosIntake.COLETA);
+            });
         }
     }
+    private Command expelir() {
+        if(!controleManual) {
+            return sequential(
+                    instant(() -> {
+                        outtake.fecharTrava();
+                        intake.setEstadosIntake(EstadosIntake.EXPELIR);
+                    })
+            );
+        } else {
+            return instant(() ->{
+                outtake.setEstadosOuttake(outtake.getEstadosOuttake());
+                intake.setEstadosIntake(EstadosIntake.EXPELIR);
+            });
+        }
+    }
+
     private Command coleta_flower() {
         if(!controleManual) {
             return sequential(
