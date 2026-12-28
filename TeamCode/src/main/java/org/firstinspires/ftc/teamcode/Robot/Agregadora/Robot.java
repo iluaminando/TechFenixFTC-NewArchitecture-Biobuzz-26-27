@@ -11,9 +11,12 @@ import com.qualcomm.robotcore.hardware.VoltageSensor;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
+import org.firstinspires.ftc.teamcode.Aliancas.Aliancas;
+import org.firstinspires.ftc.teamcode.Aliancas.AliancasInfo;
 import org.firstinspires.ftc.teamcode.Robot.GerenciadorDeTelemetria.GerenciadorDeTelemetria;
 import org.firstinspires.ftc.teamcode.Robot.Intake.Agregadora.EstadosIntake;
 import org.firstinspires.ftc.teamcode.Robot.Intake.Agregadora.Intake;
+import org.firstinspires.ftc.teamcode.Robot.Movimentacao.Movimentacao;
 import org.firstinspires.ftc.teamcode.Robot.Outtake.Agregadora.EstadosOuttake;
 import org.firstinspires.ftc.teamcode.Robot.Outtake.Agregadora.Outtake;
 import org.firstinspires.ftc.teamcode.Robot.Outtake.Trava.EstadosTrava;
@@ -26,6 +29,7 @@ import lombok.Setter;
 public class Robot {
     private final Intake intake;
     private final Outtake outtake;
+    private final Movimentacao movimentacao;
     private final GerenciadorDeTelemetria gerenciadorDeTelemetria;
     @Setter
     @Getter
@@ -33,13 +37,16 @@ public class Robot {
     private EstadosRobot lastState;
     private final VoltageSensor bateria;
     private final boolean controleManual;
+    private final ElapsedTime time;
     private final HashMap<EstadosRobot, Command> fsmRobot = new HashMap<>();
-    public Robot(HardwareMap hardwareMap, ElapsedTime time, boolean controleManual) {
+    public Robot(HardwareMap hardwareMap, boolean controleManual) {
+        time = new ElapsedTime();
+        movimentacao = new Movimentacao(hardwareMap);
         this.controleManual = controleManual;
         intake = new Intake(hardwareMap, controleManual);
         outtake = new Outtake(hardwareMap, time);
         bateria = hardwareMap.voltageSensor.iterator().next();
-        gerenciadorDeTelemetria = new GerenciadorDeTelemetria(intake, outtake);
+        gerenciadorDeTelemetria = new GerenciadorDeTelemetria(intake, outtake, movimentacao);
         gerenciarRobot();
     }
     private void gerenciarRobot() {
@@ -104,9 +111,8 @@ public class Robot {
     private Command stopped() {
         if(controleManual) {
             return sequential(
-                    instant(() -> {
-                        outtake.setEstadosOuttake(EstadosOuttake.STOPPED);
-                    })
+                    instant(() -> outtake.setEstadosOuttake(EstadosOuttake.STOPPED)
+                    )
             );
         } else {
             return sequential(
@@ -126,6 +132,12 @@ public class Robot {
     public void solicitarMudarFlower() {
         intake.mudarEstadoFlower();
     }
+    public void solicitarMudarMovimentacao() {
+        movimentacao.mudarEstadoMovimentacao();
+    }
+    public void solicitarAngRobotReset() {
+        movimentacao.resetHeading();
+    }
     private void atualizarRobot() {
         if(estadosRobot == null || estadosRobot == lastState) {
             return;
@@ -138,10 +150,10 @@ public class Robot {
         lastState = estadosRobot;
     }
 
-    public void run(double poteciaColeta, double potenciaExpelir, TelemetryManager telemetryManager, Telemetry telemetry) {
+    public void run(TelemetryManager telemetryManager, Telemetry telemetry) {
         atualizarRobot();
-        outtake.run(0, 0, bateria.getVoltage());
-        intake.run(poteciaColeta, potenciaExpelir);
+        outtake.run(movimentacao.getHeading(), AliancasInfo.getAgleHive(), bateria.getVoltage());
+        intake.run();
         gerenciadorDeTelemetria.gerenciarTelemetria(telemetry);
         gerenciadorDeTelemetria.gerenciarTelemetria(telemetryManager);
     }

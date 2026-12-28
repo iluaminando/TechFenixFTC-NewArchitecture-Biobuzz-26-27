@@ -1,6 +1,6 @@
 package org.firstinspires.ftc.teamcode.Aliancas;
 
-public enum Alianca {
+public enum Aliancas {
     AZUL,
     VERMELHO
 }

@@ -9,6 +9,7 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
+import org.firstinspires.ftc.teamcode.Robot.ControleRobot;
 import org.firstinspires.ftc.teamcode.Robot.RobotHardwares.RobotHardwares;
 
 import java.util.HashMap;
@@ -38,23 +39,17 @@ public class SuckIntake {
         lastState = null;
     }
     private void coleta() {
+        potenciaColeta = ControleRobot.coleta;
         if (controleManual) {
-            if (potenciaColeta > 0) {
-                suckIntake.setPower(potenciaColeta * maxPowerIntake);
-            } else {
-                suckIntake.setPower(0);
-            }
+            suckIntake.setPower(potenciaColeta * maxPowerIntake);
         } else {
             suckIntake.setPower(velSuckAuto);
         }
     }
     private void expelir() {
+        potenciaExpelir = ControleRobot.expelir;
         if (controleManual) {
-            if (potenciaExpelir > 0) {
-                suckIntake.setPower(-potenciaExpelir);
-            } else {
-                suckIntake.setPower(0);
-            }
+            suckIntake.setPower(potenciaExpelir);
         } else {
             suckIntake.setPower(velExpelirAuto);
         }
@@ -81,9 +76,7 @@ public class SuckIntake {
              lastState = estadosSuckIntake;
          }
     }
-    public void run( double potenciaColeta, double potenciaExpelir) {
-        this.potenciaExpelir = potenciaExpelir;
-        this.potenciaColeta = potenciaColeta;
+    public void run() {
         atualizarIntake();
     }
     public void telemetryFeedBack(Telemetry telemetry) {
