@@ -11,16 +11,13 @@ import com.qualcomm.robotcore.hardware.VoltageSensor;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
-import org.firstinspires.ftc.teamcode.Aliancas.Aliancas;
 import org.firstinspires.ftc.teamcode.Aliancas.AliancasInfo;
-import org.firstinspires.ftc.teamcode.Robot.ControleRobot;
 import org.firstinspires.ftc.teamcode.Robot.GerenciadorDeTelemetria.GerenciadorDeTelemetria;
 import org.firstinspires.ftc.teamcode.Robot.Intake.Agregadora.EstadosIntake;
 import org.firstinspires.ftc.teamcode.Robot.Intake.Agregadora.Intake;
 import org.firstinspires.ftc.teamcode.Robot.Movimentacao.Movimentacao;
 import org.firstinspires.ftc.teamcode.Robot.Outtake.Agregadora.EstadosOuttake;
 import org.firstinspires.ftc.teamcode.Robot.Outtake.Agregadora.Outtake;
-import org.firstinspires.ftc.teamcode.Robot.Outtake.Trava.EstadosTrava;
 
 import java.util.HashMap;
 
@@ -38,10 +35,10 @@ public class Robot {
     private EstadosRobot lastState;
     private final VoltageSensor bateria;
     private final boolean controleManual;
-    private final ElapsedTime time;
+
     private final HashMap<EstadosRobot, Command> fsmRobot = new HashMap<>();
     public Robot(HardwareMap hardwareMap, boolean controleManual) {
-        time = new ElapsedTime();
+        ElapsedTime time = new ElapsedTime();
         movimentacao = new Movimentacao(hardwareMap);
         this.controleManual = controleManual;
         intake = new Intake(hardwareMap, controleManual);
@@ -150,12 +147,18 @@ public class Robot {
         }
         lastState = estadosRobot;
     }
+    public void atualizarControlesIntake(double expelir, double coleta) {
+        intake.atualizarControles(expelir, coleta);
+    }
+    public void atualizarControlesMovimentacao(double drive, double strafe, double turn) {
+        movimentacao.atualizarControles(drive, strafe, turn);
+    }
 
     public void run(TelemetryManager telemetryManager, Telemetry telemetry) {
         atualizarRobot();
-        movimentacao.run(ControleRobot.drive, ControleRobot.turn, ControleRobot.strafe);
+        movimentacao.run();
         outtake.run(movimentacao.getHeading(), AliancasInfo.getAgleHive(), bateria.getVoltage());
-        intake.run(ControleRobot.expelir, ControleRobot.coleta);
+        intake.run();
         gerenciadorDeTelemetria.gerenciarTelemetria(telemetry);
         gerenciadorDeTelemetria.gerenciarTelemetria(telemetryManager);
     }

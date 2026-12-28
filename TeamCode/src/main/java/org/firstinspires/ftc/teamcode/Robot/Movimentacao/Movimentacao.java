@@ -14,7 +14,6 @@ import com.qualcomm.robotcore.util.Range;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
-import org.firstinspires.ftc.teamcode.Robot.ControleRobot;
 import org.firstinspires.ftc.teamcode.Robot.RobotHardwares.RobotHardwares;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
@@ -85,8 +84,6 @@ public class Movimentacao {
         leftRear.setPower(leftRearpow);
         rightFront.setPower(rightFrontpow);
         rightRear.setPower(rightRearpow);
-
-        localizer.update();
     }
     private void fieldCentric() {
         double robotHeading = localizer.pose().heading();
@@ -108,7 +105,6 @@ public class Movimentacao {
         rightFront.setPower(rightFrontpow);
         rightRear.setPower(rightRearpow);
 
-        localizer.update();
     }
     public void resetHeading() {
         localizer.setHeading(Math.toRadians(0));
@@ -143,7 +139,6 @@ public class Movimentacao {
         telemetry.update();
     }
     public void telemetryPinpoint(TelemetryManager telemetry) {
-        localizer.update();
         telemetry.addLine("====== PINPOINT =====");
         telemetry.addData("📍POS X (in)", localizer.pose().x());
         telemetry.addData("📍POS Y (in)", localizer.pose().y());
@@ -175,10 +170,13 @@ public class Movimentacao {
 
 
     }
-    public void run(double drive, double strafe, double turn) {
+    public void run() {
+        localizer.update();
+        atualizarMovimentacao();
+    }
+    public void atualizarControles(double drive, double strafe, double turn) {
         this.drive = drive;
         this.strafe = strafe;
         this.turn = turn;
-       atualizarMovimentacao();
     }
 }
