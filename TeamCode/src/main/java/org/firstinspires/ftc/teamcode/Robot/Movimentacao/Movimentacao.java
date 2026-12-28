@@ -26,12 +26,12 @@ import lombok.Setter;
 public class Movimentacao {
     private final FieldManager field = PanelsField.INSTANCE.getField();
     private final Localizer localizer;
+    private double drive,turn, strafe;
     private final DcMotorEx leftFront, leftRear, rightFront, rightRear;
     private double leftFrontpow, leftRearpow, rightFrontpow, rightRearpow;
     @Setter
     @Getter
     private EstadosMovimentacao estadosMovimentacao;
-    private EstadosMovimentacao lastState;
     private final HashMap<EstadosMovimentacao, Runnable> fsmMovimentacao = new HashMap<>();
     public Movimentacao(HardwareMap hardwareMap) {
         localizer = new PinpointLocalizer(hardwareMap, Constants.localizerConfig);
@@ -44,6 +44,8 @@ public class Movimentacao {
         leftRear.setDirection(DcMotor.Direction.FORWARD);
         rightFront.setDirection(DcMotor.Direction.REVERSE);
         rightRear.setDirection(DcMotor.Direction.REVERSE);
+
+        estadosMovimentacao = EstadosMovimentacao.ROBOT_CENRIC;
         gerenciarMovimentacao();
 
     }
@@ -70,9 +72,9 @@ public class Movimentacao {
         }
     }
     private void robotCentric() {
-        double frente = ControleRobot.drive;
-        double giro = ControleRobot.turn;
-        double lateral = ControleRobot.strafe;
+        double frente = drive;
+        double giro = turn;
+        double lateral = strafe;
 
         leftFrontpow = Range.clip(frente + giro + lateral, -1, 1);
         leftRearpow = Range.clip(frente + giro - lateral, -1, 1);
@@ -89,9 +91,9 @@ public class Movimentacao {
     private void fieldCentric() {
         double robotHeading = localizer.pose().heading();
 
-        double frente = ControleRobot.drive;
-        double giro = ControleRobot.turn;
-        double lateral = ControleRobot.strafe;
+        double frente = drive;
+        double giro = turn;
+        double lateral = strafe;
 
         double rX = lateral * Math.cos(-robotHeading) - frente * Math.sin(-robotHeading);
         double rY = lateral * Math.sin(-robotHeading) + frente * Math.cos(-robotHeading);
@@ -133,7 +135,6 @@ public class Movimentacao {
         );
     }
     public void telemetryPinpoint(Telemetry telemetry) {
-        localizer.update();
         telemetry.addLine("====== PINPOINT =====");
         telemetry.addData("📍POS X (in)", localizer.pose().x());
         telemetry.addData("📍POS Y (in)", localizer.pose().y());
@@ -174,7 +175,10 @@ public class Movimentacao {
 
 
     }
-    public void run() {
+    public void run(double drive, double strafe, double turn) {
+        this.drive = drive;
+        this.strafe = strafe;
+        this.turn = turn;
        atualizarMovimentacao();
     }
 }

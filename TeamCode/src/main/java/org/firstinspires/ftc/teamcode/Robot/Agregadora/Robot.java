@@ -13,6 +13,7 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.Aliancas.Aliancas;
 import org.firstinspires.ftc.teamcode.Aliancas.AliancasInfo;
+import org.firstinspires.ftc.teamcode.Robot.ControleRobot;
 import org.firstinspires.ftc.teamcode.Robot.GerenciadorDeTelemetria.GerenciadorDeTelemetria;
 import org.firstinspires.ftc.teamcode.Robot.Intake.Agregadora.EstadosIntake;
 import org.firstinspires.ftc.teamcode.Robot.Intake.Agregadora.Intake;
@@ -152,8 +153,9 @@ public class Robot {
 
     public void run(TelemetryManager telemetryManager, Telemetry telemetry) {
         atualizarRobot();
+        movimentacao.run(ControleRobot.drive, ControleRobot.turn, ControleRobot.strafe);
         outtake.run(movimentacao.getHeading(), AliancasInfo.getAgleHive(), bateria.getVoltage());
-        intake.run();
+        intake.run(ControleRobot.expelir, ControleRobot.coleta);
         gerenciadorDeTelemetria.gerenciarTelemetria(telemetry);
         gerenciadorDeTelemetria.gerenciarTelemetria(telemetryManager);
     }

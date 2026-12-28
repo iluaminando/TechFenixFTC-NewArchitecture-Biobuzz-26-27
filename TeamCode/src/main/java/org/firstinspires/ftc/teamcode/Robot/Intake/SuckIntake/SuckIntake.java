@@ -39,7 +39,6 @@ public class SuckIntake {
         lastState = null;
     }
     private void coleta() {
-        potenciaColeta = ControleRobot.coleta;
         if (controleManual) {
             suckIntake.setPower(potenciaColeta * maxPowerIntake);
         } else {
@@ -47,7 +46,6 @@ public class SuckIntake {
         }
     }
     private void expelir() {
-        potenciaExpelir = ControleRobot.expelir;
         if (controleManual) {
             suckIntake.setPower(potenciaExpelir);
         } else {
@@ -76,7 +74,9 @@ public class SuckIntake {
              lastState = estadosSuckIntake;
          }
     }
-    public void run() {
+    public void run(double potenciaExpelir, double potenciaColeta) {
+        this.potenciaExpelir = potenciaExpelir;
+        this.potenciaColeta = potenciaColeta;
         atualizarIntake();
     }
     public void telemetryFeedBack(Telemetry telemetry) {

@@ -129,9 +129,9 @@ public class Intake {
         }
         lastState = estadosIntake;
     }
-    public void run() {
+    public void run(double potenciaExpelir, double potenciaColeta) {
         atualizarIntake();
-        suckIntake.run();
+        suckIntake.run(potenciaExpelir, potenciaColeta);
         flower.run();
     }
     public void suckIntakeTelemetry(Telemetry telemetry) {

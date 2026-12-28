@@ -46,7 +46,7 @@ public class ControleRobot {
         if(gamepad.left_stick_button) {
             robot.solicitarAngRobotReset();
         }
-        if(gamepad.right_stick_button) {
+        if(gamepad.rightStickButtonWasPressed()) {
             robot.solicitarMudarMovimentacao();
         }
         // controle manual do intake
