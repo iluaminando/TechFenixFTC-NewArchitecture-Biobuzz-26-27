@@ -25,7 +25,7 @@ public class SuckIntake {
     private EstadosSuckIntake estadosSuckIntake;
     private EstadosSuckIntake lastState;
     public static double velSuckAuto = 1, velExpelirAuto = -1, velStopped = 0;
-    private boolean controleManual, coletaLiberada;
+    private final boolean controleManual;
     public static double maxPowerTransfer = 1, maxPowerIntake = 1;
     private double potenciaColeta, potenciaExpelir;
     private final HashMap<EstadosSuckIntake, Runnable> fsmSuckIntake = new HashMap<>();
@@ -39,7 +39,7 @@ public class SuckIntake {
     }
     private void coleta() {
         if (controleManual) {
-            suckIntake.setPower(coletaLiberada ? potenciaColeta * maxPowerIntake : 0);
+            suckIntake.setPower(potenciaColeta * maxPowerIntake);
         } else {
             suckIntake.setPower(velSuckAuto);
         }
@@ -57,36 +57,39 @@ public class SuckIntake {
         fsmSuckIntake.put(EstadosSuckIntake.TRANSFER, () -> suckIntake.setPower(maxPowerTransfer));
         fsmSuckIntake.put(EstadosSuckIntake.STOPPED, () -> suckIntake.setPower(velStopped));
     }
+    private void gerenciarControleManual(boolean coletaLiberada) {
+        if (potenciaExpelir > 0) {
+            estadosSuckIntake = EstadosSuckIntake.EXPELIR;
+        } else if (potenciaColeta > 0 && coletaLiberada) {
+            estadosSuckIntake = EstadosSuckIntake.COLETA;
+        } else {
+            estadosSuckIntake = EstadosSuckIntake.STOPPED;
+        }
+    }
+
     private void atualizarIntake() {
-        if(estadosSuckIntake == null) {
+        if (estadosSuckIntake == null) {
             return;
         }
         boolean estadoMudou = lastState != estadosSuckIntake;
-         if( estadoMudou || estadosSuckIntake == EstadosSuckIntake.COLETA || estadosSuckIntake == EstadosSuckIntake.EXPELIR) {
-             Runnable acao = fsmSuckIntake.get(estadosSuckIntake);
-
-             if (acao != null) {
-                 acao.run();
-             }
-         }
-         if(estadoMudou) {
-             lastState = estadosSuckIntake;
-         }
-         if(controleManual) {
-             if (potenciaColeta > 0) {
-                 estadosSuckIntake = EstadosSuckIntake.COLETA;
-             } else if (potenciaExpelir > 0) {
-                 estadosSuckIntake = EstadosSuckIntake.EXPELIR;
-             } else if (suckIntake.getPower() == 0) {
-                 estadosSuckIntake = EstadosSuckIntake.STOPPED;
-             }
-         }
-
+        if (estadoMudou || estadosSuckIntake == EstadosSuckIntake.COLETA
+                || estadosSuckIntake == EstadosSuckIntake.EXPELIR) {
+            Runnable acao = fsmSuckIntake.get(estadosSuckIntake);
+            if (acao != null) {
+                acao.run();
+            }
+        }
+        lastState = estadosSuckIntake;
     }
+
     public void run(boolean coletaLiberada) {
-        this.coletaLiberada = coletaLiberada;
+        // No manual, os gatilhos têm prioridade sobre os estados da agregadora.
+        if (controleManual) {
+            gerenciarControleManual(coletaLiberada);
+        }
         atualizarIntake();
     }
+
     public void atualizarControles(double potenciaExpelir, double potenciaColeta) {
         this.potenciaExpelir = potenciaExpelir;
         this.potenciaColeta = potenciaColeta;
