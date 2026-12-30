@@ -35,6 +35,7 @@ public class Robot {
     private EstadosRobot lastState;
     private final VoltageSensor bateria;
     private final boolean controleManual;
+    private boolean coletaLiberada;
 
     private final HashMap<EstadosRobot, Command> fsmRobot = new HashMap<>();
     public Robot(HardwareMap hardwareMap, boolean controleManual) {
@@ -59,7 +60,7 @@ public class Robot {
     }
     private Command lancamento(EstadosOuttake estadosOuttake) {
         return sequential(
-                instant(() -> intake.setEstadosIntake(EstadosIntake.STOPPED)),
+                instant(() -> coletaLiberada = false),
                 instant(() -> outtake.setEstadosOuttake(estadosOuttake)),
 
                 waitUntil(() ->
@@ -68,7 +69,7 @@ public class Robot {
 
                 instant(() -> {
                     if (outtake.getEstadosOuttake() == estadosOuttake && outtake.shooterPronto()) {
-                        intake.setEstadosIntake(EstadosIntake.COLETA);
+                        coletaLiberada = true;
                     } else {
                         intake.setEstadosIntake(EstadosIntake.STOPPED);
                     }
@@ -173,7 +174,7 @@ public class Robot {
         atualizarRobot();
         movimentacao.run();
         outtake.run(movimentacao.getHeading(), AliancasInfo.getAgleHive(), bateria.getVoltage());
-        intake.run();
+        intake.run(coletaLiberada);
         gerenciadorDeTelemetria.gerenciarTelemetria(telemetry);
         gerenciadorDeTelemetria.gerenciarTelemetria(telemetryManager);
     }

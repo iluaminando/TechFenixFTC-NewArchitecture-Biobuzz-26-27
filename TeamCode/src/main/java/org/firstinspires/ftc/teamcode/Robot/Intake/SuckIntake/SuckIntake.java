@@ -25,7 +25,7 @@ public class SuckIntake {
     private EstadosSuckIntake estadosSuckIntake;
     private EstadosSuckIntake lastState;
     public static double velSuckAuto = 1, velExpelirAuto = -1, velStopped = 0;
-    private boolean controleManual;
+    private boolean controleManual, coletaLiberada;
     public static double maxPowerTransfer = 1, maxPowerIntake = 1;
     private double potenciaColeta, potenciaExpelir;
     private final HashMap<EstadosSuckIntake, Runnable> fsmSuckIntake = new HashMap<>();
@@ -73,13 +73,15 @@ public class SuckIntake {
              lastState = estadosSuckIntake;
          }
     }
-    public void run() {
+    public void run(boolean coletaLiberada) {
+        this.coletaLiberada = coletaLiberada;
         atualizarIntake();
     }
     public void atualizarControles(double potenciaExpelir, double potenciaColeta) {
         this.potenciaExpelir = potenciaExpelir;
-        this.potenciaColeta = potenciaColeta;
-
+        if(coletaLiberada) {
+            this.potenciaColeta = potenciaColeta;
+        } else this.potenciaColeta = 0;
     }
     public void telemetryFeedBack(Telemetry telemetry) {
         telemetry.addData("potencia", suckIntake.getPower());

@@ -129,9 +129,9 @@ public class Intake {
         }
         lastState = estadosIntake;
     }
-    public void run() {
+    public void run(boolean coletaLiberada) {
         atualizarIntake();
-        suckIntake.run();
+        suckIntake.run(coletaLiberada);
         flower.run();
     }
     public void atualizarControles(double expelir, double coleta) {
