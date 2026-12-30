@@ -39,7 +39,7 @@ public class SuckIntake {
     }
     private void coleta() {
         if (controleManual) {
-            suckIntake.setPower(potenciaColeta * maxPowerIntake);
+            suckIntake.setPower(coletaLiberada ? potenciaColeta * maxPowerIntake : 0);
         } else {
             suckIntake.setPower(velSuckAuto);
         }
@@ -79,9 +79,7 @@ public class SuckIntake {
     }
     public void atualizarControles(double potenciaExpelir, double potenciaColeta) {
         this.potenciaExpelir = potenciaExpelir;
-        if(coletaLiberada) {
-            this.potenciaColeta = potenciaColeta;
-        } else this.potenciaColeta = 0;
+        this.potenciaColeta = potenciaColeta;
     }
     public void telemetryFeedBack(Telemetry telemetry) {
         telemetry.addData("potencia", suckIntake.getPower());

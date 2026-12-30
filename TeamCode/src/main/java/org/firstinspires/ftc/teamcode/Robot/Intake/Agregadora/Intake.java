@@ -42,9 +42,7 @@ public class Intake {
      }
      private Command coleta() {
         if(controleManual) {
-        return sequential(
-                instant(() -> suckIntake.setEstadosSuckIntake(EstadosSuckIntake.COLETA))
-        );
+        return instant(() -> suckIntake.setEstadosSuckIntake(EstadosSuckIntake.COLETA));
         } else {
             return sequential(
                     instant(() -> {
@@ -56,9 +54,7 @@ public class Intake {
      }
      private Command coleta_Flower() {
         if(controleManual) {
-            return sequential(
-                    instant(() -> flower.setEstadosFlower(EstadosFlower.COLETA))
-            );
+            return instant(() -> flower.setEstadosFlower(EstadosFlower.COLETA));
         } else {
             return sequential(
                instant(() -> {
@@ -70,9 +66,7 @@ public class Intake {
     }
     private Command stopped() {
         if(controleManual) {
-            return sequential(
-                    instant(() -> suckIntake.setEstadosSuckIntake(EstadosSuckIntake.STOPPED))
-            );
+            return instant(() -> suckIntake.setEstadosSuckIntake(EstadosSuckIntake.STOPPED));
         } else {
             return sequential(
                     instant(() -> {
@@ -112,10 +106,9 @@ public class Intake {
             );
         } else {
             return sequential(
-                    instant(() -> {
-                        suckIntake.setEstadosSuckIntake(EstadosSuckIntake.TRANSFER);
-                        flower.setEstadosFlower(EstadosFlower.ESPERA);
-                    })
+                    instant(() -> suckIntake.setEstadosSuckIntake(EstadosSuckIntake.TRANSFER)),
+                        instant(() -> flower.setEstadosFlower(EstadosFlower.ESPERA))
+
             );
         }
     }

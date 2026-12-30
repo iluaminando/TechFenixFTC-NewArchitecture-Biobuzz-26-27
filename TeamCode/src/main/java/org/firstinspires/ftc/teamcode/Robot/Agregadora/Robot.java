@@ -47,6 +47,7 @@ public class Robot {
         bateria = hardwareMap.voltageSensor.iterator().next();
         gerenciadorDeTelemetria = new GerenciadorDeTelemetria(intake, outtake, movimentacao);
         gerenciarRobot();
+        coletaLiberada = true;
     }
     private void gerenciarRobot() {
         fsmRobot.put(EstadosRobot.LANCAMENTO_PERTO, lancamento(EstadosOuttake.LANCAMENTO_CURTO));
@@ -70,8 +71,6 @@ public class Robot {
                 instant(() -> {
                     if (outtake.getEstadosOuttake() == estadosOuttake && outtake.shooterPronto()) {
                         coletaLiberada = true;
-                    } else {
-                        intake.setEstadosIntake(EstadosIntake.STOPPED);
                     }
                 })
         );
@@ -125,8 +124,10 @@ public class Robot {
     private Command stopped() {
         if(controleManual) {
             return sequential(
-                    instant(() -> outtake.setEstadosOuttake(EstadosOuttake.STOPPED)
-                    )
+                    instant(() -> {
+                        outtake.setEstadosOuttake(EstadosOuttake.STOPPED);
+                        coletaLiberada = true;
+                    })
             );
         } else {
             return sequential(
