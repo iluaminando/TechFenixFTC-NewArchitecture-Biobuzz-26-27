@@ -46,7 +46,7 @@ public class SuckIntake {
     }
     private void expelir() {
         if (controleManual) {
-            suckIntake.setPower(potenciaExpelir);
+            suckIntake.setPower(-potenciaExpelir);
         } else {
             suckIntake.setPower(velExpelirAuto);
         }
@@ -72,6 +72,16 @@ public class SuckIntake {
          if(estadoMudou) {
              lastState = estadosSuckIntake;
          }
+         if(controleManual) {
+             if (potenciaColeta > 0) {
+                 estadosSuckIntake = EstadosSuckIntake.COLETA;
+             } else if (potenciaExpelir > 0) {
+                 estadosSuckIntake = EstadosSuckIntake.EXPELIR;
+             } else if (suckIntake.getPower() == 0) {
+                 estadosSuckIntake = EstadosSuckIntake.STOPPED;
+             }
+         }
+
     }
     public void run(boolean coletaLiberada) {
         this.coletaLiberada = coletaLiberada;
