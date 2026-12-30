@@ -60,7 +60,6 @@ public class TeleopSolo extends OpMode {
     }
     public double coleta() {
         if(gamepad1.right_trigger > 0) {
-            robot.setEstadosRobot(EstadosRobot.COLETA);
             return gamepad1.right_trigger;
         } else {
             return 0;
@@ -68,7 +67,6 @@ public class TeleopSolo extends OpMode {
     }
     public double expelir() {
         if(gamepad1.left_trigger > 0) {
-            robot.setEstadosRobot(EstadosRobot.EXPELIR);
             return gamepad1.left_trigger;
         } else {
             return 0;
